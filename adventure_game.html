@@ -61,7 +61,7 @@
     let currentRoom = 'start';
     let inventory = [];  // An array (list) to hold items
     let gameWon = false;
-
+    const finalSound = new Audio('https://assets.mixkit.co/active_storage/sfx/527/527-preview.mp3');
 
     // This object holds all our rooms - it's like a map!
     const rooms = {
@@ -190,11 +190,13 @@
           if (room.hasFritzBeenAskedForHelp) {
             print("You take the " + item + ".");
             print("");
-            print("🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣 YOU FOUND THE TREASURE! YOU WIN! 🐣🐣🐣🐣🐣🐣🐣🐣🐣");
+            print("🐣🐣🐣🐣🐣🐣🐣🐣 YOU FOUND THE TREASURE! YOU WIN! 🐣🐣🐣🐣🐣🐣🐣🐣🐣");
             gameWon = true;
             // Remove from room, add to inventory
             room.items.splice(index, 1);
             inventory.push(item);
+            finalSound.currentTime = 0; // Reset to beginning
+            finalSound.play();
           } else {
             print("")
             print("That thing weighs a ridiculous amount. Got a man with a ridiculous name nearby? 🍟")
