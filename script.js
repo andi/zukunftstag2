@@ -19,7 +19,7 @@ saveNameBtn.addEventListener('click', () => {
   let name = nameInput.value.trim();
   
   let sound = soundNormal;
-  if (name === 'Fritz') {
+  if (name.match(/fritz/i)) {
     sound = soundLaugh;
   }
   sound.currentTime = 0; // Reset to beginning

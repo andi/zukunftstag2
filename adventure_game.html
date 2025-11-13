@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Adventure Game</title>
+  <style>
+    body {
+      font-family: 'Courier New', monospace;
+      background: #1a1a1a;
+      color: #00ff00;
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    #game {
+      background: #000;
+      padding: 20px;
+      border: 2px solid #00ff00;
+      min-height: 300px;
+    }
+
+    input {
+      width: 100%;
+      background: #000;
+      color: #00ff00;
+      border: 1px solid #00ff00;
+      padding: 10px;
+      font-size: 18px;
+      margin-top: 10px;
+    }
+
+    button {
+      background: #00ff00;
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>🗺️ The Lost Treasure</h1>
+  <div id="game"></div>
+  <input type="text" id="command" placeholder="Type your command..." onkeypress="handleKey(event)">
+  <div>
+    <button onclick="processCommand('north')">North</button>
+    <button onclick="processCommand('south')">South</button>
+    <button onclick="processCommand('east')">East</button>
+    <button onclick="processCommand('west')">West</button>
+    <button onclick="processCommand('look')">Look</button>
+    <button onclick="processCommand('inventory')">Inventory</button>
+  </div>
+
+
+  <script>
+    // Game state - this is like the "memory" of our game
+    let currentRoom = 'start';
+    let inventory = [];  // An array (list) to hold items
+    let gameWon = false;
+
+
+    // This object holds all our rooms - it's like a map!
+    const rooms = {
+      start: {
+        description: "You're in a dark forest. Paths lead north and east.",
+        exits: { north: 'cave', east: 'river' },
+        items: ['stick']
+      },
+      cave: {
+        description: "A spooky cave. There's a chest here! A path leads south.",
+        exits: { south: 'start' },
+        items: ['key']
+      },
+      river: {
+        description: "A rushing river. You can go west or north.",
+        exits: { west: 'start', north: 'bridge' },
+        items: ['pommes fritz junior']
+      },
+      bridge: {
+        description: "An old wooden bridge. You can go south or east.",
+        exits: { south: 'river', east: 'treasure' },
+        items: []
+      },
+      treasure: {
+        description: "A locked treasure room! You need a key to open it.",
+        exits: { west: 'bridge' },
+        items: ['treasure'],
+        locked: true,
+        hasFritzBeenAskedForHelp: false
+      }
+    };
+
+    // Start the game
+    print("=== THE LOST TREASURE ===");
+    print("Find the treasure! Type commands like 'north', 'take key', 'look'");
+    print("");
+    look();
+
+    function print(text) {
+      const game = document.getElementById('game');
+      game.innerHTML += text + '<br>';
+      game.scrollTop = game.scrollHeight;  // Auto-scroll
+    }
+
+    function look() {
+      const room = rooms[currentRoom];
+      if (currentRoom === 'treasure' && !rooms.treasure.locked) {
+        print("A treasure room. Can you grab the treasure?")
+      } else {
+        print(room.description);
+      }
+
+      if (room.items.length > 0) {
+        print("You see: " + room.items.join(', '));
+      }
+    }
+
+    function processCommand(cmd) {
+      document.getElementById('command').value = '';
+      cmd = cmd.toLowerCase().trim();
+      print("> " + cmd);
+
+      // Movement commands
+      if (cmd === 'north' || cmd === 'south' || cmd === 'east' || cmd === 'west') {
+        move(cmd);
+      }
+
+      // Look around
+      else if (cmd === 'look') {
+        look();
+      }
+      // Show inventory
+      else if (cmd === 'inventory') {
+        if (inventory.length === 0) {
+          print("Your inventory is empty.");
+        } else {
+          print("You have: " + inventory.join(', '));
+        }
+      }
+      // Take items
+      else if (cmd.startsWith('take ')) {
+        const item = cmd.substring(5);
+        takeItem(item);
+      }
+      // Use items
+      else if (cmd.startsWith('use ')) {
+        const item = cmd.substring(4);
+        useItem(item);
+      }
+      else {
+        print("I don't understand that command.");
+      }
+
+      print("");  // Blank line for readability
+    }
+
+    function move(direction) {
+      const room = rooms[currentRoom];
+
+      // Check if we can go that way
+      if (room.exits[direction]) {
+        const nextRoom = room.exits[direction];
+
+        // Check if room is locked
+        if (rooms[nextRoom].locked) {
+          print("The door is locked! You need to find a key.");
+          return;
+        }
+
+        currentRoom = nextRoom;
+        print("You go " + direction + "...");
+        look();
+      } else {
+        print("You can't go that way!");
+      }
+    }
+
+    function takeItem(item) {
+      const room = rooms[currentRoom];
+
+      // Check if item is in the room
+      const index = room.items.indexOf(item);
+      if (index !== -1) {
+        // Check for treasure win condition
+        if (item === 'treasure') {
+          if (room.hasFritzBeenAskedForHelp) {
+            print("You take the " + item + ".");
+            print("");
+            print("🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣🐣 YOU FOUND THE TREASURE! YOU WIN! 🐣🐣🐣🐣🐣🐣🐣🐣🐣");
+            gameWon = true;
+            // Remove from room, add to inventory
+            room.items.splice(index, 1);
+            inventory.push(item);
+          } else {
+            print("")
+            print("That thing weighs a ridiculous amount. Got a man with a ridiculous name nearby? 🍟")
+          }
+        } else {
+          print("You take the " + item + ".");
+          // Remove from room, add to inventory
+          room.items.splice(index, 1);
+          inventory.push(item);
+        }
+      } else {
+        print("There's no " + item + " here.");
+      }
+    }
+
+    function useItem(item) {
+      // Check if we have the item
+      if (inventory.includes(item)) {
+        // Special case: using key in treasure room
+        if (item === 'key' && currentRoom === 'bridge') {
+          print("You use the key on the door to the east...");
+          rooms.treasure.locked = false;
+          print("The door unlocks! You can now go east.");
+        } else if (item === 'pommes fritz junior' && currentRoom === 'treasure') {
+          print("You summoned Pommes Fritz Junior for backup — the bravest of all fried warriors! 💪💪💪");
+          rooms.treasure.hasFritzBeenAskedForHelp = true
+        } else {
+          print("You can't use the " + item + " here.");
+        }
+      } else {
+        print("You don't have a " + item + ".");
+      }
+    }
+
+    function handleKey(event) {
+      if (event.key === 'Enter') {
+        const cmd = document.getElementById('command').value;
+        processCommand(cmd);
+      }
+    }
+
+  </script>
+
+</body>
+
+</html>
